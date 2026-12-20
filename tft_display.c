@@ -1,14 +1,11 @@
 #include "tft_display.h"
 #include "tft_icons.h"
 
-// ======= CHỌN BACKEND =======
 #if defined(ARDUINO)
 
-// -------- Arduino backend (Adafruit ST7735) --------
 #include <Adafruit_GFX.h>
 #include <Adafruit_ST7735.h>
 
-// Pin của bạn:
 #define TFT_CS    11
 #define TFT_RST   18
 #define TFT_DC    8
@@ -19,7 +16,7 @@
 static Adafruit_ST7735 tft(TFT_CS, TFT_DC, TFT_MOSI, TFT_SCLK, TFT_RST);
 static int s_rot = 1;
 
-// vẽ icon thật bằng primitive của Adafruit_GFX
+// draw weather icon
 static void drawSun(int x, int y, int scale) {
   int r = 10 * scale;
   tft.fillCircle(x, y, r, ST77XX_YELLOW);
@@ -38,7 +35,7 @@ static void drawRain(int x, int y, int scale) {
   }
 }
 
-// override các hàm icon (weak) từ tft_icons.c
+
 void tft_icon_sunny (int16_t x,int16_t y,int scale){ drawSun(x,y,scale); }
 void tft_icon_cloudy(int16_t x,int16_t y,int scale){ drawCloud(x,y,scale); }
 void tft_icon_rain  (int16_t x,int16_t y,int scale){ drawRain(x,y,scale); }
@@ -71,7 +68,7 @@ void tft_render_day(const tft_day_t* d) {
 
   printText(10, 10, ST77XX_WHITE, 2, d->day);
 
-  // icon
+  
   switch (d->icon) {
     case TFT_ICON_SUNNY:  tft_icon_sunny(80, 50, 1);  break;
     case TFT_ICON_CLOUDY: tft_icon_cloudy(60, 40, 1); break;
@@ -88,8 +85,7 @@ void tft_render_day(const tft_day_t* d) {
   tft.setCursor(74,130); tft.setTextColor(ST77XX_BLUE);  tft.print(d->humidity_pct); tft.print(" %");
 }
 
-#else
-// -------- Mock backend (không Arduino/không driver) --------
+#else
 #include <stdio.h>
 static int s_rot = 1;
 int  tft_init(void){ printf("[TFT MOCK] init, rot=%d\n", s_rot); return 0; }
