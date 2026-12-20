@@ -16,23 +16,21 @@ void
 app_main(void){
     ESP_LOGI(TAG, "Starting weather station");
 
-    // 1. Kết nối Wi-Fi
-    wifi_init_sta();
-
+    
+    wifi_init_sta();
     if (spiffs_init() == ESP_OK) {
-        // 3) Thử đọc cache và hiển thị ngay
+        // try reading cache and show in screen
         char *cached = NULL; size_t clen = 0;
         if (spiffs_load_json(&cached, &clen) == ESP_OK) {
             cJSON *json = cJSON_ParseWithLength(cached, clen);
-            if (json) {
-                // TODO: rút trích daily & vẽ TFT ngay lập tức
+            if (json) {
                 cJSON_Delete(json);
             }
             free(cached);
         }
     }
 
-    // 4) Tạo task cập nhật mới từ Internet (stack 10–12 KB)
+    // create new task update from Internet (stack 10–12 KB)
     xTaskCreate(fetch_task, "fetch", 12*1024, NULL, 5, NULL);
 
 }
